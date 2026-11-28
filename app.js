@@ -121,40 +121,34 @@ async function suggestPosto(locId, input) {
 }
 
 // ---------------------------------------------------------------------
-// Login: email → codice ricevuto per email
+// Login: email + password (una volta sola; Safari può ricordarla con Face ID)
+// Nessuna email viene inviata: funziona con il piano gratuito di Supabase.
 // ---------------------------------------------------------------------
 function viewLogin() {
   render(`
     <h1>${esc(NOME_BIBLIOTECA)}</h1>
-    <div class="card">
-      <p>Scrivi la tua email: ti arriva un codice per entrare. Si fa una volta sola.</p>
-      <input id="email" type="email" autocomplete="email" placeholder="nome@esempio.it">
-      <button id="send" class="primary">Mandami il codice</button>
-      <div id="step2" hidden>
-        <label>Codice ricevuto via email</label>
-        <input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">
-        <button id="verify" class="primary">Entra</button>
-      </div>
-      <p id="msg" class="muted small"></p>
-    </div>`);
-  const msg = (t, err = false) => { $('#msg').textContent = t; $('#msg').className = err ? 'err small' : 'muted small'; };
-  $('#send').onclick = async () => {
+    <form class="card" id="login">
+      <p>Entra con l'email e la password che ti sono state date. Si fa una volta sola.</p>
+      <label>Email</label>
+      <input id="email" type="email" autocomplete="username" autocapitalize="none" placeholder="nome@esempio.it">
+      <label>Password</label>
+      <input id="pw" type="password" autocomplete="current-password">
+      <button id="go" class="primary" type="submit">Entra</button>
+      <p id="msg" class="muted small">Se Safari propone di salvare la password, accetta: la prossima volta basterà Face ID.</p>
+    </form>`);
+  $('#login').onsubmit = async (ev) => {
+    ev.preventDefault();
     const email = $('#email').value.trim();
-    if (!email) return msg('Scrivi la tua email.', true);
-    $('#send').disabled = true;
-    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
-    $('#send').disabled = false;
-    if (error) return msg('Questa email non è abilitata, oppure c\'è un problema di rete.', true);
-    $('#step2').hidden = false; $('#code').focus();
-    msg('Controlla la posta (anche lo spam) e scrivi il codice qui sopra.');
-  };
-  $('#verify').onclick = async () => {
-    const email = $('#email').value.trim();
-    const token = $('#code').value.replace(/\D/g, '');
-    $('#verify').disabled = true;
-    const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
-    $('#verify').disabled = false;
-    if (error) return msg('Codice non valido o scaduto. Richiedine uno nuovo.', true);
+    const password = $('#pw').value;
+    if (!email || !password) return;
+    $('#go').disabled = true;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    $('#go').disabled = false;
+    if (error) {
+      $('#msg').className = 'err small';
+      $('#msg').textContent = 'Email o password non corrette. Se non la ricordi, chiedi a chi ha installato l\'app.';
+      return;
+    }
     route();
   };
 }
@@ -191,7 +185,7 @@ async function viewSearch(q0 = '') {
     const q = norm($('#q').value.trim());
     let list = allBooks;
     if (filtroFuori) list = list.filter((b) => b.stato === 'prestato');
-    if (q) list = list.filter((b) => norm(`${b.titolo} ${b.autori} ${b.id} ${b.isbn} ${b.prestato_a} ${b.origine_persona} ${b.origine_nota}`).includes(q));
+    if (q) list = list.filter((b) => norm(`${b.titolo} ${b.autori} ${b.id} ${b.isbn} ${b.prestato_a} ${b.origine_persona} ${b.origine_nota} ${b.location_id}`).includes(q));
     $app.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', (c.dataset.f === 'fuori') === filtroFuori));
     const shown = list.slice(0, 80);
     $('#res').innerHTML = shown.map((b) => `
