@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Biblioteca</title>
+  <meta name="theme-color" content="#f6f1e7">
+  <!-- Niente "apple-mobile-web-app-capable": l'icona sulla Home si apre in Safari,
+       così il login è uno solo, condiviso con i tocchi sugli adesivi NFC. -->
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+</head>
+<body>
+  <main id="app"><p class="muted center">Caricamento…</p></main>
+  <nav id="nav" hidden>
+    <a href="#cerca" data-tab="cerca"><span>⌕</span>Cerca</a>
+    <a href="#aggiungi" data-tab="aggiungi"><span>＋</span>Aggiungi</a>
+  </nav>
+  <div id="toast" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
